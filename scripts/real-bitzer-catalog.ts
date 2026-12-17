@@ -31,7 +31,7 @@ type BitzerProduct = {
   baseImage: string;
   altImage?: string;
   isFeatured: boolean;
-  unit: 'pcs' | 'set';
+  unit: 'pcs' | 'set' | 'unit';
   shortDesc: string;
   description: string;
   specs: Record<string, string>;

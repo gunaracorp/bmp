@@ -6,10 +6,10 @@ import { ArrowLeft, ArrowUpRight, BadgeCheck, MessageCircle, PackageCheck, Shiel
 import { getProductDetails, getCatalogProductsByCategory } from '@/lib/cms-db';
 import { Button } from '@/components/ui/button';
 import { buildPriceInquiryUrl, isPricingPublic } from '@/lib/pricing';
+import { SITE_URL, SITE_LEGAL_NAME } from '@/lib/site';
 import { ProductQuoteButton } from '@/components/berkat/ProductQuoteButton';
 import { WhatsAppLeadButton } from '@/components/berkat/WhatsAppLeadButton';
 
-const SITE_URL = 'https://www.berkatmandiripendingin.com';
 type RouteProps = { params: Promise<{ slug: string }> };
 type ProductSpecs = Record<string, string>;
 
@@ -179,7 +179,7 @@ export default async function ProductDetailPage({ params }: RouteProps) {
                 price: product.price,
                 itemCondition: 'https://schema.org/NewCondition',
                 availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-                seller: { '@type': 'Organization', name: 'PT Berkat Mandiri Pendingin', url: SITE_URL },
+                seller: { '@type': 'Organization', name: SITE_LEGAL_NAME, url: SITE_URL },
                 areaServed: 'ID',
                 priceValidUntil: `${new Date().getFullYear() + 1}-12-31`,
               },

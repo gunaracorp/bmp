@@ -12,6 +12,7 @@
  * Cukup ubah konstanta di bawah untuk membalik kebijakan seluruh situs.
  */
 import { BMP_WA_NUMBER } from '@/lib/wa-message';
+import { SITE_URL as DEFAULT_SITE_URL } from '@/lib/site';
 
 export const PRICING_MODE: 'whatsapp' | 'public' = 'whatsapp';
 
@@ -37,7 +38,7 @@ export function buildPriceInquiryMessage(target: PriceInquiryTarget, siteUrl?: s
   lines.push(`Produk: ${identity || target.name}`);
   if (target.name && target.name !== identity) lines.push(`Nama di katalog: ${target.name}`);
   if (target.slug) {
-    const base = siteUrl ?? (typeof window !== 'undefined' ? window.location.origin : 'https://www.berkatmandiripendingin.com');
+    const base = siteUrl ?? (typeof window !== 'undefined' ? window.location.origin : DEFAULT_SITE_URL);
     lines.push(`Referensi: ${base}/produk/${target.slug}`);
   }
   lines.push('');

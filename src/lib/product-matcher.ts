@@ -303,8 +303,21 @@ export async function findMatchingProducts(criteria: FinderCriteria, limit = 5):
   const meta = APLIKASI_SCORING[normalized.aplikasi];
   const candidateSlugs = new Set<string>([...(meta?.categorySlugs ?? []), 'kompresor']);
   // Tipe sistem eksplisit dari user selalu ikut kandidat.
+  // PERBAIKAN BUG: TIPE_SISTEM_OPTIONS tidak punya properti categorySlug —
+  // kode lama memasukkan `undefined` ke Set kandidat sehingga query kategori
+  // gagal dan rekomendasi kehilangan kandidat. Petakan value → slug kategori.
+  const TIPE_SISTEM_CATEGORY_SLUGS: Record<(typeof TIPE_SISTEM_OPTIONS)[number]['value'], string> = {
+    rotary: 'kompresor-rotary',
+    'twin-rotary': 'kompresor-twin-rotary',
+    'dc-inverter': 'kompresor-dc-inverter',
+    scroll: 'kompresor-scroll',
+    'scroll-komersial': 'kompresor-scroll-komersial',
+    'piston-hermetik': 'kompresor-piston-hermetik',
+    'semi-hermetic': 'kompresor-semi-hermetik',
+    screw: 'kompresor-screw',
+  };
   const systemOption = TIPE_SISTEM_OPTIONS.find((t) => t.value === normalized.tipeSistem);
-  if (systemOption) candidateSlugs.add(systemOption.categorySlug);
+  if (systemOption) candidateSlugs.add(TIPE_SISTEM_CATEGORY_SLUGS[systemOption.value] ?? 'kompresor');
 
   const rows = await cmsQueryCandidates([...candidateSlugs]);
   const parsed = rows.map(parseProduct).filter((p) => p.kapasitasHp > 0 && p.inStock);

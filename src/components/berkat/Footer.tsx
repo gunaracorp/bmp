@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { Snowflake, Phone, Mail, MapPin, ArrowUp, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -48,7 +49,7 @@ const brands = [
   'Mitsubishi', 'Toshiba', 'Fujitsu', 'Copeland', 'Danfoss',
 ];
 
-const footerVariants = {
+const footerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -59,7 +60,7 @@ const footerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,

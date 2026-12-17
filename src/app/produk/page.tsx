@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
 import { getCatalogProductsPage, getPublicCategories } from '@/lib/cms-db';
+import { SITE_URL } from '@/lib/site';
 
-const SITE_URL = 'https://www.berkatmandiripendingin.com';
 const PAGE_SIZE = 24;
 const number = new Intl.NumberFormat('id-ID');
 type PageProps = { searchParams: Promise<{ q?: string; category?: string; page?: string }> };

@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, MessageCircle, ShieldCheck, Truck } from 'lucide-react';
 import { getCatalogCategory, getCatalogProductsByCategory, getPublicCategories } from '@/lib/cms-db';
+import { SITE_URL } from '@/lib/site';
 
-const SITE_URL = 'https://www.berkatmandiripendingin.com';
 type RouteProps = { params: Promise<{ slug: string }> };
 
 export const dynamic = 'force-dynamic';

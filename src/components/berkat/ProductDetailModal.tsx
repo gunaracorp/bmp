@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,7 @@ import { useCartStore } from '@/stores/cart-store';
 import { toast } from 'sonner';
 import { NoSSR } from '@/components/ui/no-ssr';
 import { useT, type DictKey } from '@/lib/i18n';
+import type { Product } from './types';
 
 const guarantees = [
   { icon: Shield, labelKey: 'modal.warranty' },
@@ -35,23 +37,6 @@ const guarantees = [
   { icon: RotateCcw, labelKey: 'modal.returnable' },
 ] as const;
 
-type Product = {
-  id: string;
-  name: string;
-  price: number;
-  originalPrice?: number | null;
-  shortDesc?: string | null;
-  description?: string | null;
-  brand?: string | null;
-  model?: string | null;
-  specifications?: string | null;
-  images?: string | null;
-  isNew: boolean;
-  isFeatured: boolean;
-  minOrder: number;
-  unit: string;
-  category: { name: string; slug: string } | null;
-};
 
 interface Props {
   product: Product | null;
@@ -59,7 +44,7 @@ interface Props {
   onClose: () => void;
 }
 
-const slideUpVariants = {
+const slideUpVariants: Variants = {
   hidden: { opacity: 0, y: 40, scale: 0.97 },
   visible: {
     opacity: 1,
@@ -75,7 +60,7 @@ const slideUpVariants = {
   },
 } as const;
 
-const infoVariants = {
+const infoVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -83,7 +68,7 @@ const infoVariants = {
   },
 };
 
-const infoItemVariants = {
+const infoItemVariants: Variants = {
   hidden: { opacity: 0, x: 12 },
   visible: {
     opacity: 1,

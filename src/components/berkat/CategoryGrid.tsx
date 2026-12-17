@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Snowflake, Wind, Droplets, Wrench, Building2, Factory, Layers } from 'lucide-react';
@@ -17,7 +18,7 @@ const categoryIcons: Record<string, React.ComponentType<{ className?: string }>>
   'mesin-pendingin': Factory,
 };
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -25,7 +26,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, scale: 0.85, y: 20 },
   visible: {
     opacity: 1,

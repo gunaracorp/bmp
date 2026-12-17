@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import {
   Sheet,
   SheetContent,
@@ -33,7 +34,7 @@ import { useT } from '@/lib/i18n';
 
 const WA_NUMBER = '6281350003423';
 
-const cartItemVariants = {
+const cartItemVariants: Variants = {
   initial: { opacity: 0, x: 40, scale: 0.95 },
   animate: {
     opacity: 1,

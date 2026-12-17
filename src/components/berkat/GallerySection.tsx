@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -53,7 +54,7 @@ const galleryItems: GalleryItem[] = [
   },
 ];
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -61,7 +62,7 @@ const containerVariants = {
   },
 };
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
@@ -186,7 +187,7 @@ export function GallerySection() {
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-gray-900">
                   <Youtube className="h-5 w-5 text-red-600" />
-                  {selectedItem?.title}
+                  {selectedItem ? t(selectedItem.titleKey) : 'Galeri BMP'}
                 </DialogTitle>
               </DialogHeader>
               <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center gap-4">

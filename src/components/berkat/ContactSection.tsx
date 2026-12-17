@@ -20,46 +20,62 @@ import {
 import { toast } from 'sonner';
 import { useT, type DictKey } from '@/lib/i18n';
 import { CS_CONTACTS, csWaUrl } from '@/lib/cs-contacts';
+import type { LucideIcon } from 'lucide-react';
+import type { Variants } from 'framer-motion';
 
 const WA_NUMBER = '6281350003423';
 
-const contactInfo = [
+/**
+ * Bentuk tunggal dengan field opsional — narrowing boolean sederhana
+ * (`info.valueKey ?`) tanpa jebaka narrowing `in` TS 4.9+ (unknown).
+ */
+type ContactInfo = {
+  icon: LucideIcon;
+  labelKey: DictKey;
+  value?: string;
+  valueKey?: DictKey;
+  desc?: string;
+  descKey?: DictKey;
+  href?: string;
+};
+
+const contactInfo: ContactInfo[] = [
   {
     icon: Phone,
-    labelKey: 'contact.phone' as const,
+    labelKey: 'contact.phone',
     value: '081220030092',
-    descKey: 'contact.hoursDesc' as const,
+    descKey: 'contact.hoursDesc',
     href: 'tel:081220030092',
   },
   {
     icon: MessageCircle,
-    labelKey: 'contact.whatsapp' as const,
+    labelKey: 'contact.whatsapp',
     value: '+62 813-5000-3423',
-    descKey: 'contact.waDesc' as const,
+    descKey: 'contact.waDesc',
     href: 'https://wa.me/6281350003423?text=Halo%20Berkat%20Mandiri%20Pendingin%2C%20saya%20ingin%20bertanya.',
   },
   {
     icon: Mail,
-    labelKey: 'contact.email' as const,
+    labelKey: 'contact.email',
     value: 'info@berkatmandiripendingin.com',
-    descKey: 'contact.emailDesc' as const,
+    descKey: 'contact.emailDesc',
     href: 'mailto:info@berkatmandiripendingin.com',
   },
   {
     icon: MapPin,
-    labelKey: 'contact.address' as const,
+    labelKey: 'contact.address',
     value: 'Jl. Raya Industri No. 88',
     desc: 'Kawasan Industri MM2100, Bekasi 17520',
   },
   {
     icon: Clock,
-    labelKey: 'contact.hours' as const,
-    valueKey: 'contact.hoursValue' as const,
+    labelKey: 'contact.hours',
+    valueKey: 'contact.hoursValue',
     desc: '08:00 - 17:00 WIB',
   },
 ];
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -67,7 +83,7 @@ const containerVariants = {
   },
 };
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, x: -30 },
   visible: {
     opacity: 1,
@@ -76,7 +92,7 @@ const cardVariants = {
   },
 };
 
-const formVariants = {
+const formVariants: Variants = {
   hidden: { opacity: 0, y: 40 },
   visible: {
     opacity: 1,
@@ -195,9 +211,9 @@ export function ContactSection() {
                             <ArrowUpRight className="h-3 w-3 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
                           <p className="text-sm font-semibold text-gray-900 mt-0.5 group-hover:text-teal-700 transition-colors">
-                            {'valueKey' in info ? t(info.valueKey) : info.value}
+                            {info.valueKey ? t(info.valueKey) : info.value}
                           </p>
-                          <p className="text-xs text-gray-500 mt-0.5">{'descKey' in info ? t(info.descKey) : info.desc}</p>
+                          <p className="text-xs text-gray-500 mt-0.5">{info.descKey ? t(info.descKey) : info.desc}</p>
                         </div>
                       </CardContent>
                     </Card>
@@ -213,9 +229,9 @@ export function ContactSection() {
                           {t(info.labelKey)}
                         </p>
                         <p className="text-sm font-semibold text-gray-900 mt-0.5">
-                          {'valueKey' in info ? t(info.valueKey) : info.value}
+                          {info.valueKey ? t(info.valueKey) : info.value}
                         </p>
-                        <p className="text-xs text-gray-500 mt-0.5">{'descKey' in info ? t(info.descKey) : info.desc}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">{info.descKey ? t(info.descKey) : info.desc}</p>
                       </div>
                     </CardContent>
                   </Card>

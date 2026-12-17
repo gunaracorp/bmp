@@ -1,6 +1,7 @@
 'use client';
 
 import { motion, useInView } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Shield,
@@ -115,7 +116,7 @@ function AnimatedCounter({ target, suffix }: { target: number; suffix: string })
   );
 }
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -123,7 +124,7 @@ const containerVariants = {
   },
 };
 
-const featureVariants = {
+const featureVariants: Variants = {
   hidden: { opacity: 0, rotateX: -25, y: 20, transformPerspective: 800 },
   visible: {
     opacity: 1,

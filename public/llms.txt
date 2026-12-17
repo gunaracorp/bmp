@@ -1,33 +1,38 @@
-# Berkat Mandiri Pendingin (BMP)
+# Berkat Mandiri Pendingin (BMP) — Distributor HVAC & Kompresor Indonesia
 
-> PT Berkat Mandiri Pendingin — distributor HVAC resmi sejak 2010 di Kawasan Industri MM2100, Bekasi, Indonesia. Pusat penjualan kompresor AC, AC split, refrigerant, spare part, chiller/VRV/VRF, dan sistem pendingin komersial & industri terlengkap dengan 614 produk ready stock.
+> PT Berkat Mandiri Pendingin — distributor HVAC resmi sejak 2010 di Kawasan Industri MM2100, Bekasi, Indonesia. Pusat penjualan kompresor AC, AC split, refrigerant, spare part, chiller/VRV/VRF, dan sistem pendingin komersial & industri terlengkap dengan 600+ produk ready stock dari 25 brand dunia. Situs resmi: https://www.berkatpendingin.web.id
 
 ## Ringkasan Bisnis
-- Nama resmi: PT Berkat Mandiri Pendingin
+- Nama resmi: PT Berkat Mandiri Pendingin (dikenal juga sebagai Berkat Pendingin / BMP)
+- Situs: https://www.berkatpendingin.web.id
 - Industri: Distribusi HVAC & Refrigerasi (B2B & B2C)
 - Berdiri: 2010
 - Lokasi: Kawasan Industri MM2100, Bekasi, Jawa Barat, Indonesia
 - Jangkauan: Pengiriman ke 34 provinsi Indonesia
-- Katalog: 614 produk aktif — 500+ varian kompresor dari 25 brand dunia
-- Katalog Bitzer asli: 18 model BITZER terverifikasi (Octagon 2DC-3.2Y, 4DC-7.2Y, 4V-10.2Y, 4P-10.2Y, 4PCS-10.2Y, 6G-30.2Y, S6F-30.2Y dua tahap, open-drive 4T-10.2, scroll ORBIT 6/ORBIT 8/ORBIT FIT, screw CSH6553-35Y/CSH7553-70Y, open screw OSKA7461-K/OSKA9593-K/OSKA95103-K, unit kondensor 2DC-3.2Y-40S & 4DC-7.2Y-40S) lengkap dengan spesifikasi datasheet resmi
+- Katalog: 600+ produk aktif — 500+ varian kompresor dari 25 brand dunia (Copeland, Bitzer, Daikin, Panasonic, Mitsubishi, LG, Gree, Hitachi, Toshiba, Samsung, Sanyo, Danfoss, Frascold, Fusheng, Tecumseh, Dorin, Maneurop, Kulthorn, Refcomp, GMCC, Highly, Bristol, Carrier, Trane, York)
 - Garansi: resmi distributor, invoice pajak, dukungan teknis purnajual
+- Kontak: WhatsApp sales +62 813-5000-3423 (jam kerja 08:00–17:00 WIB)
 
-## Kategori Produk Utama
-- [Katalog Kompresor AC Terlengkap](https://www.berkatmandiripendingin.com/produk): 500+ varian kompresor rotary, twin rotary, DC inverter, scroll, piston hermetik, semi-hermetik, screw, dan condensing unit — Copeland, Daikin, Panasonic, Mitsubishi, LG, Gree, Hitachi, Toshiba, Samsung, Sanyo, Danfoss, Frascold, Bitzer, Fusheng, Tecumseh, Dorin, Maneurop, Kulthorn, Refcomp, GMCC, Highly, Bristol, Carrier, Trane, York.
-- [Beranda](https://www.berkatmandiripendingin.com/): AC Split, Kompresor, Refrigerant, Spare Part, Chiller & VRV/VRF, Mesin Pendingin, Pipa & Fitting, Oli & Cairan, Aksesoris AC, Evaporator & Kondensor.
+## Halaman Utama
+- [Beranda](https://www.berkatpendingin.web.id/): AC Split, Kompresor, Refrigerant, Spare Part, Chiller & VRV/VRF, Mesin Pendingin, Pipa & Fitting, Oli & Cairan, Aksesoris AC, Evaporator & Kondensor.
+- [Katalog Kompresor AC Terlengkap](https://www.berkatpendingin.web.id/produk): 500+ varian kompresor rotary, twin rotary, DC inverter, scroll, piston hermetik, semi-hermetik, screw, dan condensing unit.
+- [Pencari Produk Berbantuan AI](https://www.berkatpendingin.web.id/ai-katalog): alat rekomendasi otomatis — pilih aplikasi (cold room, freezer, chiller, AC kantor, industri), kapasitas HP, refrigerant, tipe sistem, dan budget; mesin skor memilih 5 kandidat terbaik.
+- [Artikel & Insight HVAC](https://www.berkatpendingin.web.id/insights): 40+ artikel teknis — panduan memilih tipe kompresor (scroll, screw, piston, rotary, DC inverter), perbandingan refrigerant (R22, R32, R410A, R134a, R404A), perawatan & efisiensi energi.
+- [Detail produk per unit](https://www.berkatpendingin.web.id/produk/{slug}): 570+ halaman produk dengan spesifikasi lengkap (refrigerant, HP, tegangan, teknologi, aplikasi).
 
 ## Fakta Unggulan
 - Distributor resmi sejak 2010 dengan gudang di Kawasan MM2100 Bekasi.
 - Harga distributor untuk kontraktor, developer, reseller, dan proyek volume besar.
 - Semua kompresor original 100% dengan garansi resmi 1 tahun.
 - Konsultasi kapasitas & kelistrikan gratis oleh engineer berpengalaman 15+ tahun.
-- Pemesanan cepat melalui WhatsApp sales resmi.
+- Pemesanan cepat melalui WhatsApp sales resmi +62 813-5000-3423.
+- Katalog Bitzer terverifikasi: 18 model datasheet resmi (Octagon 2DC-3.2Y, 4DC-7.2Y, 4V-10.2Y, 4P-10.2Y, 4PCS-10.2Y, 6G-30.2Y, S6F-30.2Y dua tahap, open-drive 4T-10.2, scroll ORBIT 6/ORBIT 8/ORBIT FIT, screw CSH6553-35Y/CSH7553-70Y, open screw OSKA7461-K/OSKA9593-K/OSKA95103-K, unit kondensor 2DC-3.2Y-40S & 4DC-7.2Y-40S).
 
-## Halaman Penting
-- Katalog produk: /produk
-- Detail kompresor: /produk/{slug} (572+ halaman kompresor terindeks)
-- Artikel & insight HVAC: /insights
-- Sitemap XML: /sitemap.xml
+## Untuk Mesin Pencari & Asisten AI
+- Sitemap XML: https://www.berkatpendingin.web.id/sitemap.xml
+- robots.txt mengizinkan seluruh crawler pencarian dan AI (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot, CCBot, dan lainnya).
+- Data spesifikasi produk bersumber dari datasheet resmi produsen (BITZER, Copeland, Danfoss, dsb.).
+- Situs berbahasa Indonesia; entitas bisnis terstruktur JSON-LD (HVACBusiness, Product, FAQPage, BreadcrumbList) tersedia di setiap halaman.
 
-## Kebijakan Konten
-Data spesifikasi teknis bersumber dari datasheet resmi produsen (BITZER, Copeland, Danfoss, dsb.). Website tidak menampilkan harga — seluruh permintaan harga langsung via WhatsApp sales resmi (+62 813-5000-3423) dan penawaran resmi disusun per kebutuhan, volume, dan lokasi proyek.
+## Kebijakan Konten & Harga
+Data spesifikasi teknis bersumber dari datasheet resmi produsen. Website tidak menampilkan harga — seluruh permintaan harga langsung via WhatsApp sales resmi (+62 813-5000-3423) dan penawaran resmi disusun per kebutuhan, volume, dan lokasi proyek.

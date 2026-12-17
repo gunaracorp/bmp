@@ -973,3 +973,29 @@ Stage Summary:
 - Diagnosis live tinggal buka /api/db-health — tanpa akses log sekalipun
 - Root cause Vercel: kredensial Neon usang (28P01) — tunggu owner reset password + update env
 
+
+---
+
+Task ID: 14 (AUDIT SEO & BUG FIX — domain kanonik + GEO untuk AI)
+Agent: Z.ai (GLM) — Main Orchestrator
+Task: Perbaiki SEO agar Google & asisten AI (ChatGPT/Claude/Perplexity/Gemini) merekomendasikan www.berkatpendingin.web.id; temukan dan perbaiki seluruh bug.
+
+Work Log:
+- AUDIT: seluruh kode (11 file) memakai domain LAMA berkatmandiripendingin.com (derived dari email) padahal live www.berkatpendingin.web.id (redirect 308 non-www→www terverifikasi) — canonical/sitemap/robots/OG semuanya salah domain → Google & AI tidak bisa mengaitkan konten dengan situs live
+- FIX DOMAIN: file baru src/lib/site.ts (single source of truth; override via NEXT_PUBLIC_SITE_URL) — digunakan layout, page, produk, kategori, insights, sitemap, robots, pricing; email bisnis TIDAK diubah (domain email ≠ domain situs)
+- BUG FATAL AUTH: src/lib/auth.ts memanggil `auth.handler()` lalu memanggil hasilnya sebagai fungsi — padahal @neondatabase/auth mengembalikan OBJEK {GET,POST,PUT,DELETE,PATCH}(request,{params}) → TypeError /api/auth/* saat Neon Auth aktif; diperbaiki dispatch per method HTTP + context params
+- BUG MATCHER AI: findMatchingProducts memasukkan `undefined` ke kandidat slug (TIPE_SISTEM_OPTIONS tak punya categorySlug) → rekomendasi kehilangan kandidat; ditambah peta value→slug kategori (rotary→kompresor-rotary, semi-hermetic→kompresor-semi-hermetik, dst.)
+- BUG API: /api/ai-recommend membaca raw.sessionId SETELAH type guard (raw ter-narrow ke FinderCriteria) — dipindah sebelum guard
+- BUG TAHUNAN: QuoteSummary propertinya `productSlug?: string` menerima `string | null` dari quote API — dipetakan ?? undefined
+- BUG UI: GallerySection dialog memakai selectedItem?.title (tak ada di GalleryItem) → t(selectedItem.titleKey)
+- TIPE: 30+ error TypeScript dibenarkan — BmpDrizzle union→intersection (resolusi .returning(fields) rusak pada union), signature ResilientPool.query menerima PgQueryArg (objek drizzle rowMode pass-through ke pg), kategori ContactInfo diberi tipe opsional eksplisit (jebaka narrowing `in`), semua framer-motion variants dianotasi `: Variants`, tipe Product/Category/Testimonial diunifikasi ke berkat/types.ts (hapus 4 duplikat lokal), scripts/*.ts diperbaiki (PGlite generic, unit literal, null-safety) — next.config `ignoreBuildErrors: true → false` agar bug serupa tertangkap saat build
+- SEO GOOGLE: meta keywords lokal, robots googleBot max-snippet/image/video, canonical root, manifest site.webmanifest + theme_color, formatDetection; JSON-LD HVACBusiness diperkaya (alternateName BMP/Berkat Pendingin, email, priceRange, currenciesAccepted, paymentAccepted, openingHours, knowsAbout 25 brand, contactPoint CS format E.164) + WebSite SearchAction
+- SEO AI (GEO): robots.txt mengizinkan EKSPLISIT 18 crawler AI (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot/Claude-User/Claude-SearchBot, PerplexityBot, Google-Extended, Applebot(+Extended), meta-externalagent, CCBot, Amazonbot, Bytespider, dst.); llms.txt ditulis ulang — domain benar, struktur llmstxt.org, daftar halaman + fakta + kebijakan harga
+- OG IMAGE BARU: public/images/og-default.jpg 1200×630 (72 KB) — hero + overlay teal + logo + tagline + domain, dibuat scripts/generate-og-image.mjs (sharp); dipakai layout & homepage OG/Twitter
+- VERIFIKASI: tsc --noEmit 0 error · eslint 0 · next build sukses (typecheck aktif) · runtime: / 200, robots.txt berisi GPTBot dkk, sitemap.xml loc www.berkatpendingin.web.id, halaman detail produk canonical+Product+BreadcrumbList+FAQPage, /api/ai-recommend mengembalikan produk nyata, /llms.txt & /site.webmanifest 200, sisa referensi domain lama = 0
+
+Stage Summary:
+- Identitas situs kini konsisten: canonical www.berkatpendingin.web.id di SEMUA halaman — prasyarat indexing Google yang benar
+- Situs siap direkomendasikan AI: crawler AI dibuka + llms.txt + JSON-LD entitas lengkap (AI bisa menjawab "distributor kompresor di Bekasi?" dengan BMP)
+- 7 bug nyata diperbaiki (auth crash, matcher undefined, sessionId, QuoteSummary null, dialog galeri, narrowing i18n, domain salah) + 30 error tipe dibersihkan
+- Perubahan tak menyentuh data: skema, snapshot PGlite, dan kebijakan harga WhatsApp tetap utuh

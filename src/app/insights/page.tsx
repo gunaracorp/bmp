@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, BookOpen, Snowflake } from 'lucide-react';
 import { getPublishedArticles } from '@/lib/cms-db';
+import { SITE_URL } from '@/lib/site';
 import { brandArticles } from '@/content/brand-articles';
 import type { ArticleTopic } from '@/content/brand-articles/brand-article-types';
 
@@ -50,19 +51,18 @@ export default async function InsightsPage() {
   for (const article of articles) article.topic = topicBySlug.get(article.slug) ?? 'brand';
   const [featured, ...rest] = articles;
 
-  const siteUrl = 'https://www.berkatmandiripendingin.com';
-  const blogJsonLd = {
+    const blogJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     name: 'Insight HVAC — Berkat Mandiri Pendingin',
-    url: `${siteUrl}/insights`,
+    url: `${SITE_URL}/insights`,
     description: 'Panduan teknis HVAC, refrigerasi, dan pemilihan kompresor dari tim praktisi Berkat Mandiri Pendingin.',
     inLanguage: 'id-ID',
-    publisher: { '@type': 'Organization', name: 'PT Berkat Mandiri Pendingin', url: siteUrl, logo: { '@type': 'ImageObject', url: `${siteUrl}/images/logo.svg` } },
+    publisher: { '@type': 'Organization', name: 'PT Berkat Mandiri Pendingin', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/images/logo.svg` } },
     blogPost: articles.map((article) => ({
       '@type': 'BlogPosting',
       headline: article.title,
-      url: `${siteUrl}/insights/${article.slug}`,
+      url: `${SITE_URL}/insights/${article.slug}`,
       datePublished: article.publishedAt?.toISOString(),
       dateModified: article.updatedAt.toISOString(),
       author: { '@type': 'Organization', name: article.authorName },

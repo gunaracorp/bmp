@@ -3,22 +3,44 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Toaster } from 'sonner';
 import { CS_CONTACTS } from '@/lib/cs-contacts';
+import {
+  SITE_URL, SITE_NAME, SITE_LEGAL_NAME, SITE_TAGLINE, SITE_DESCRIPTION,
+  SITE_EMAIL_ALT, SITE_BRANDS, siteUrl,
+} from '@/lib/site';
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
-const SITE_URL = 'https://www.berkatmandiripendingin.com';
+
+const OG_IMAGE = '/images/og-default.jpg';
+
+// Kode verifikasi Search Console / Bing / Yandex — opsional via env,
+// set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION (atau BING/YANDEX) di hosting.
+const verifications = Object.entries({
+  'google-site-verification': process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+  'yandex-verification': process.env.NEXT_PUBLIC_YANDEX_SITE_VERIFICATION,
+}).filter(([, v]) => Boolean(v)) as Array<[string, string]>;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Berkat Mandiri Pendingin | Pusat AC, Kompresor, Refrigerant & Spare Part Terlengkap di Indonesia',
-    template: '%s | Berkat Mandiri Pendingin',
+    default: `${SITE_NAME} | Pusat AC, Kompresor, Refrigerant & Spare Part Terlengkap di Indonesia`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: 'PT Berkat Mandiri Pendingin — Distributor HVAC resmi sejak 2010 di Kawasan MM2100 Bekasi. Pusat penjualan AC, kompresor, refrigerant, spare part, chiller, VRV/VRF, dan sistem pendingin gedung terlengkap. Harga kompetitif, garansi resmi, pengiriman ke 34 provinsi Indonesia.',
-  authors: [{ name: 'PT Berkat Mandiri Pendingin', url: SITE_URL }],
+  description: SITE_DESCRIPTION,
+  keywords: [
+    'berkat pendingin', 'berkat mandiri pendingin', 'kompresor ac', 'jual kompresor ac',
+    'distributor kompresor', 'distributor hvac indonesia', 'kompresor bitzer',
+    'kompresor copeland', 'kompresor daikin', 'spare part pendingin', 'refrigerant',
+    'chiller', 'vrv', 'vrf', 'ac komersial', 'kompresor bekasi', 'hvac indonesia',
+    'kompresor original', 'kompresor ready stock', 'b2b hvac',
+  ],
+  authors: [{ name: SITE_LEGAL_NAME, url: SITE_URL }],
   creator: 'PT Digital Bisnis Manajemen',
-  publisher: 'PT Berkat Mandiri Pendingin',
+  publisher: SITE_LEGAL_NAME,
   category: 'business',
+  formatDetection: { telephone: true, email: true, address: true },
+  alternates: { canonical: '/' },
   robots: {
     index: true,
     follow: true,
@@ -28,18 +50,25 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'id_ID',
     url: '/',
-    siteName: 'Berkat Mandiri Pendingin',
-    title: 'Berkat Mandiri Pendingin | Distributor HVAC Resmi Sejak 2010',
-    description: 'Pusat penjualan AC, kompresor, refrigerant, spare part, dan sistem pendingin gedung terlengkap di Indonesia.',
-    images: [{ url: '/images/hero/hero-1.png', alt: 'Sistem pendingin HVAC modern — PT Berkat Mandiri Pendingin' }],
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    description: 'Pusat penjualan AC, kompresor, refrigerant, spare part, dan sistem pendingin gedung terlengkap di Indonesia — 500+ varian kompresor ready stock.',
+    images: [{
+      url: OG_IMAGE,
+      width: 1200,
+      height: 630,
+      alt: `${SITE_NAME} — Distributor HVAC resmi sejak 2010, katalog kompresor terlengkap Indonesia`,
+    }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Berkat Mandiri Pendingin | Distributor HVAC Resmi Sejak 2010',
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
     description: 'Pusat penjualan AC, kompresor, refrigerant, spare part, dan sistem pendingin gedung terlengkap di Indonesia.',
-    images: ['/images/hero/hero-1.png'],
+    images: [OG_IMAGE],
   },
-  icons: { icon: '/images/logo.svg' },
+  icons: { icon: '/images/logo.svg', apple: '/images/logo.svg' },
+  manifest: '/site.webmanifest',
+  ...(verifications.length ? { verification: Object.fromEntries(verifications) } : {}),
 };
 
 export default function RootLayout({
@@ -53,14 +82,22 @@ export default function RootLayout({
       {
         '@type': 'HVACBusiness',
         '@id': `${SITE_URL}/#organization`,
-        name: 'PT Berkat Mandiri Pendingin',
-        alternateName: 'Berkat Mandiri Pendingin',
+        name: SITE_LEGAL_NAME,
+        alternateName: [SITE_NAME, 'BMP', 'Berkat Pendingin'],
         url: SITE_URL,
-        logo: `${SITE_URL}/images/logo.svg`,
-        image: `${SITE_URL}/images/hero/hero-1.png`,
+        logo: siteUrl('/images/logo.svg'),
+        image: siteUrl(OG_IMAGE),
         description: 'Distributor HVAC resmi sejak 2010 — pusat AC, kompresor, refrigerant, spare part, chiller, dan sistem pendingin gedung terlengkap di Indonesia.',
         foundingDate: '2010',
         telephone: '+62-813-5000-3423',
+        email: SITE_EMAIL_ALT,
+        priceRange: 'Rp',
+        currenciesAccepted: 'IDR',
+        paymentAccepted: 'Bank Transfer, Invoice',
+        knowsAbout: [
+          'Kompresor AC', 'Sistem HVAC', 'Chiller', 'VRV/VRF', 'Refrigerant', 'Spare part pendingin',
+          ...SITE_BRANDS.map((b) => `Kompresor ${b}`),
+        ],
         contactPoint: [
           {
             '@type': 'ContactPoint',
@@ -71,7 +108,7 @@ export default function RootLayout({
           },
           ...CS_CONTACTS.map((cs) => ({
             '@type': 'ContactPoint',
-            telephone: cs.waDisplay.replace(' ', '-'),
+            telephone: cs.waDisplay.replace(/[\s-]/g, ''),
             contactType: 'customer support',
             name: cs.name,
             areaServed: 'ID',
@@ -84,14 +121,19 @@ export default function RootLayout({
           addressRegion: 'Jawa Barat',
           addressCountry: 'ID',
         },
+        openingHoursSpecification: {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          opens: '08:00',
+          closes: '17:00',
+        },
         areaServed: { '@type': 'Country', name: 'Indonesia' },
-        knowsAbout: ['Kompresor AC', 'Sistem HVAC', 'Chiller', 'VRV/VRF', 'Refrigerant', 'Spare part pendingin'],
       },
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
         url: SITE_URL,
-        name: 'Berkat Mandiri Pendingin',
+        name: SITE_NAME,
         publisher: { '@id': `${SITE_URL}/#organization` },
         inLanguage: 'id-ID',
         potentialAction: {

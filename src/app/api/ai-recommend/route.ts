@@ -26,6 +26,9 @@ export async function POST(request: Request) {
   }
 
   const raw = (body ?? {}) as Record<string, unknown>;
+  // Ambil sessionId SEBELUM type guard isValidCriteria — setelah guard, `raw`
+  // dinarrow menjadi FinderCriteria yang tidak punya properti sessionId.
+  const sessionId = typeof raw.sessionId === 'string' ? raw.sessionId.slice(0, 80) : undefined;
   if (!isValidCriteria(raw)) {
     return NextResponse.json(
       { error: 'invalid_criteria', message: 'Lengkapi semua pertanyaan finder (aplikasi, kapasitas, refrigeran, tipe sistem, budget).' },
@@ -34,7 +37,6 @@ export async function POST(request: Request) {
   }
 
   const criteria: FinderCriteria = normalizeCriteria(raw as FinderCriteria);
-  const sessionId = typeof raw.sessionId === 'string' ? raw.sessionId.slice(0, 80) : undefined;
 
   try {
     const items = await findMatchingProducts(criteria, 5);

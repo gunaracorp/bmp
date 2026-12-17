@@ -8,8 +8,7 @@ import {
   getSiteSeoSettings,
 } from '@/lib/cms-db';
 import { CS_CONTACTS } from '@/lib/cs-contacts';
-
-const SITE_URL = 'https://www.berkatmandiripendingin.com';
+import { SITE_URL, SITE_LEGAL_NAME, siteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,9 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'id_ID',
       title,
       description,
-      images: [{ url: '/images/hero/hero-1.png', alt: 'Sistem pendingin HVAC modern — PT Berkat Mandiri Pendingin' }],
+      images: [{ url: '/images/og-default.jpg', width: 1200, height: 630, alt: 'Sistem pendingin HVAC modern — PT Berkat Mandiri Pendingin' }],
     },
-    twitter: { card: 'summary_large_image', title, description, images: ['/images/hero/hero-1.png'] },
+    twitter: { card: 'summary_large_image', title, description, images: ['/images/og-default.jpg'] },
   };
 }
 
@@ -40,11 +39,11 @@ const jsonLd = {
     {
       '@type': ['Organization', 'LocalBusiness'],
       '@id': `${SITE_URL}/#organization`,
-      name: 'PT Berkat Mandiri Pendingin',
+      name: SITE_LEGAL_NAME,
       alternateName: 'Berkat Mandiri Pendingin',
       url: SITE_URL,
-      logo: `${SITE_URL}/images/logo.svg`,
-      image: `${SITE_URL}/images/hero/hero-1.png`,
+      logo: siteUrl('/images/logo.svg'),
+      image: siteUrl('/images/hero/hero-1.png'),
       description: 'Distributor HVAC resmi sejak 2010 — pusat penjualan AC, kompresor, refrigerant, spare part, chiller, dan sistem pendingin gedung terlengkap di Indonesia.',
       foundingDate: '2010',
       email: 'berkatmandiripendingin@gmail.com',

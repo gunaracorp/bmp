@@ -144,7 +144,8 @@ export type ResilientPool = {
 };
 
 export function getRemotePool(): ResilientPool {
-  if (!globalForDb.__bmpPgPool) {
+  let pool = globalForDb.__bmpPgPool;
+  if (!pool) {
     const primary = new Pool({
       connectionString: process.env.DATABASE_URL,
       max: Number(process.env.DATABASE_POOL_MAX ?? 5),
@@ -166,19 +167,20 @@ export function getRemotePool(): ResilientPool {
     })();
     console.log(`[DB] Mode REMOTE — PostgreSQL @ ${host}`);
 
-    globalForDb.__bmpPgPool = {
-      query: async <T>(text: string, params?: unknown[]) => {
+    const resilient: ResilientPool = {
+      query: async <T = Record<string, unknown>>(arg: PgQueryArg, params?: unknown[]) => {
         const st = failoverState();
         if (!st.dead) {
           try {
-            const r = await primary.query<T>(text, params as unknown[]);
-            return { rows: r.rows, rowCount: r.rowCount ?? r.rows.length };
+            // pg menerima bentuk string maupun objek QueryConfig — pass-through.
+            const r = await primary.query<Record<string, unknown>>(arg as string, params as unknown[]);
+            return { rows: r.rows as T[], rowCount: r.rowCount ?? r.rows.length };
           } catch (err) {
             if (isConnectionAuthError(err)) markRemoteDead(err);
             else throw err;
           }
         }
-        return pgliteQuery<T>(text, params);
+        return pgliteQuery<T>(arg, params);
       },
       connect: async () => {
         const st = failoverState();
@@ -187,11 +189,11 @@ export function getRemotePool(): ResilientPool {
             const client = await primary.connect();
             let released = false;
             return {
-              query: async <T>(text: string, params?: unknown[]) => {
+              query: async <T = Record<string, unknown>>(arg: PgQueryArg, params?: unknown[]) => {
                 if (!failoverState().dead) {
                   try {
-                    const r = await client.query<T>(text, params as unknown[]);
-                    return { rows: r.rows, rowCount: r.rowCount ?? r.rows.length };
+                    const r = await client.query<Record<string, unknown>>(arg as string, params as unknown[]);
+                    return { rows: r.rows as T[], rowCount: r.rowCount ?? r.rows.length };
                   } catch (err) {
                     if (isConnectionAuthError(err)) {
                       markRemoteDead(err);
@@ -202,7 +204,7 @@ export function getRemotePool(): ResilientPool {
                     } else throw err;
                   }
                 }
-                return pgliteQuery<T>(text, params);
+                return pgliteQuery<T>(arg, params);
               },
               release: () => {
                 if (!released) {
@@ -220,24 +222,32 @@ export function getRemotePool(): ResilientPool {
       },
       end: () => primary.end(),
     };
+    globalForDb.__bmpPgPool = resilient;
+    pool = resilient;
   }
-  return globalForDb.__bmpPgPool;
+  return pool;
 }
 
 /**
  * Buat instance drizzle untuk kedua mode.
  * Definisi schema pg-core identik — API query sama persis.
+ *
+ * CATATAN TIPE: BmpDrizzle adalah INTERSECTION (bukan union) dari kedua driver.
+ * Union membuat resolusi overload `.returning(fields)` gagal di TypeScript
+ * ("Expected 0 arguments, but got 1") padahal kedua driver memang punya API
+ * itu di runtime — intersection menyelesaikannya tanpa mengubah perilaku.
  */
 export function createBmpDrizzle(schema?: Record<string, unknown>): BmpDrizzle {
   if (isRemoteDatabase()) {
-    return drizzleNodePg(getRemotePool() as unknown as Pool, { schema: schema as never }) as BmpDrizzle;
+    return drizzleNodePg(getRemotePool() as unknown as Pool, { schema: schema as never }) as unknown as BmpDrizzle;
   }
-  return drizzlePglite(getPgliteSync(), { schema: schema as never }) as BmpDrizzle;
+  return drizzlePglite(getPgliteSync(), { schema: schema as never }) as unknown as BmpDrizzle;
 }
 
-// Union longgar: API yang dipakai aplikasi (select/insert/update/delete/
-// execute/transaction) tersedia di kedua driver dengan tanda tangan yang sama.
-export type BmpDrizzle = NodePgDatabase<Record<string, never>> | ReturnType<typeof drizzlePglite>;
+// Intersection longgar: API yang dipakai aplikasi (select/insert/update/delete/
+// execute/transaction/returning) tersedia di kedua driver dengan tanda tangan
+// yang sama. NodePgDatabase dipilih sebagai sisi utama tipe.
+export type BmpDrizzle = NodePgDatabase<Record<string, never>> & ReturnType<typeof drizzlePglite>;
 
 /** Raw SQL seragam untuk kedua mode (dengan failover otomatis di mode remote). */
 export async function rawDbQuery<T = Record<string, unknown>>(
@@ -270,9 +280,9 @@ export function createStickyRawClient(): StickyRawClient {
   }
   let sticky: StickyRawClient | null = null;
   return {
-    query: async <T>(text: string, params?: unknown[]) => {
+    query: async <T = Record<string, unknown>>(arg: PgQueryArg, params?: unknown[]) => {
       if (!sticky) sticky = await getRemotePool().connect();
-      return sticky.query<T>(text, params);
+      return sticky.query<T>(arg, params);
     },
     release: () => {
       sticky?.release();

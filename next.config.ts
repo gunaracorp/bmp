@@ -12,7 +12,10 @@ const nextConfig: NextConfig = {
     '/**': ['./db/pglite-data/**'],
   },
   typescript: {
-    ignoreBuildErrors: true,
+    // (PERBAIKAN) Dulu `true` — menyembunyikan 30+ error tipe asli termasuk
+    // bug runtime auth & drizzle. Sekarang semua error sudah dibetulkan,
+    // type check WAJIB aktif agar bug serupa tertangkap sebelum deploy.
+    ignoreBuildErrors: false,
   },
   reactStrictMode: false,
   async headers() {

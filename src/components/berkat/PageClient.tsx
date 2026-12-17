@@ -21,46 +21,8 @@ import { ServiceCoverage } from './ServiceCoverage';
 import { Footer } from './Footer';
 import { WhatsAppButton } from './WhatsAppButton';
 import { InfoPages, useInfoRoute } from './InfoPages';
+import type { Category, Product, Testimonial } from './types';
 
-// Plain types — no Prisma dependency needed for client components
-type Category = {
-  id: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  image?: string | null;
-  sortOrder: number;
-  _count?: { products: number };
-};
-
-type Testimonial = {
-  id: string;
-  name: string;
-  company?: string | null;
-  position?: string | null;
-  content: string;
-  rating: number;
-};
-
-type Product = {
-  id: string;
-  name: string;
-  slug?: string;
-  price: number;
-  originalPrice?: number | null;
-  shortDesc?: string | null;
-  description?: string | null;
-  brand?: string | null;
-  model?: string | null;
-  specifications?: string | null;
-  images?: string | null;
-  inStock: boolean;
-  isFeatured: boolean;
-  isNew: boolean;
-  minOrder: number;
-  unit: string;
-  category: { name: string; slug: string } | null;
-};
 
 interface Props {
   categories: Category[];

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -34,33 +35,7 @@ import { toast } from 'sonner';
 import { NoSSR } from '@/components/ui/no-ssr';
 import { useT, type DictKey } from '@/lib/i18n';
 import Link from 'next/link';
-
-type Category = {
-  id: string;
-  name: string;
-  slug: string;
-  _count?: { products: number };
-};
-
-type Product = {
-  id: string;
-  name: string;
-  slug?: string;
-  price: number;
-  originalPrice?: number | null;
-  shortDesc?: string | null;
-  description?: string | null;
-  brand?: string | null;
-  model?: string | null;
-  specifications?: string | null;
-  images?: string | null;
-  inStock: boolean;
-  isNew: boolean;
-  isFeatured: boolean;
-  minOrder: number;
-  unit: string;
-  category: { name: string; slug: string } | null;
-};
+import type { Category, Product } from './types';
 
 interface Props {
   categories: Category[];
@@ -70,7 +45,7 @@ interface Props {
 
 const PAGE_SIZE = 12;
 
-const gridContainerVariants = {
+const gridContainerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -78,7 +53,7 @@ const gridContainerVariants = {
   },
 };
 
-const gridItemVariants = {
+const gridItemVariants: Variants = {
   hidden: { opacity: 0, y: 24, scale: 0.96 },
   visible: {
     opacity: 1,
@@ -88,7 +63,7 @@ const gridItemVariants = {
   },
 } as const;
 
-const listItemVariants = {
+const listItemVariants: Variants = {
   hidden: { opacity: 0, y: 16 },
   visible: {
     opacity: 1,

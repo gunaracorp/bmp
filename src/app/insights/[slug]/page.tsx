@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { ArrowLeft, ArrowUpRight, Snowflake } from 'lucide-react';
 import { getArticleBySlug } from '@/lib/cms-db';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const date = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' });
-const siteUrl = 'https://www.berkatmandiripendingin.com';
 
 /** Ambil pasangan tanya-jawab dari seksi "## FAQ ..." pada konten markdown artikel. */
 function extractFaqFromMarkdown(markdown: string): Array<{ question: string; answer: string }> {
@@ -80,7 +80,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
 
-  const articleUrl = `${siteUrl}/insights/${article.slug}`;
+  const articleUrl = `${SITE_URL}/insights/${article.slug}`;
   const faq = extractFaqFromMarkdown(article.content);
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -91,17 +91,17 @@ export default async function InsightArticlePage({ params }: PageProps) {
         description: article.seoDescription || article.excerpt,
         datePublished: article.publishedAt?.toISOString(),
         dateModified: article.updatedAt.toISOString(),
-        author: { '@type': 'Organization', name: article.authorName, url: siteUrl },
-        publisher: { '@type': 'Organization', name: 'PT Berkat Mandiri Pendingin', url: siteUrl, logo: { '@type': 'ImageObject', url: `${siteUrl}/images/logo.svg` } },
+        author: { '@type': 'Organization', name: article.authorName, url: SITE_URL },
+        publisher: { '@type': 'Organization', name: 'PT Berkat Mandiri Pendingin', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/images/logo.svg` } },
         mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
         inLanguage: 'id-ID',
-        image: article.coverImage ? [`${siteUrl}${article.coverImage}`] : undefined,
+        image: article.coverImage ? [`${SITE_URL}${article.coverImage}`] : undefined,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Beranda', item: siteUrl },
-          { '@type': 'ListItem', position: 2, name: 'Insight', item: `${siteUrl}/insights` },
+          { '@type': 'ListItem', position: 1, name: 'Beranda', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Insight', item: `${SITE_URL}/insights` },
           { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
         ],
       },

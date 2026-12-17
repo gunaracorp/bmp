@@ -19,11 +19,13 @@ import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { Pool } from 'pg';
 
-const DATABASE_URL = process.env.DATABASE_URL;
-if (!DATABASE_URL) {
+const DATABASE_URL_ENV = process.env.DATABASE_URL;
+if (!DATABASE_URL_ENV) {
   console.error('❌ DATABASE_URL wajib di-set (connection string Neon/Postgres).');
-  process.exit(1);
+  throw new Error('DATABASE_URL wajib di-set');
 }
+// TS tidak melakukan narrowing antar-prosedur — salin ke const bertipe string.
+const DATABASE_URL: string = DATABASE_URL_ENV;
 
 const SOURCE_DIR = process.env.SOURCE_DIR ?? path.join(process.cwd(), 'db', 'pglite-data');
 const BATCH_ROWS = Number(process.env.BATCH_ROWS ?? 50);

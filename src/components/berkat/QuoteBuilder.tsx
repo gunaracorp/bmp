@@ -132,7 +132,15 @@ export function QuoteBuilder() {
             saved
             quoteId={createdQuote.id}
             createdAt={createdQuote.createdAt}
-            items={createdQuote.items.map((item) => ({ ...item }))}
+            items={createdQuote.items.map((item) => ({
+              productId: item.productId,
+              productName: item.productName,
+              productSlug: item.productSlug ?? undefined,
+              brand: item.brand ?? undefined,
+              quantity: item.quantity,
+              unitPrice: item.unitPrice,
+              note: item.note ?? undefined,
+            }))}
             needInstallation={createdQuote.needInstallation}
             customer={createdQuote.customer}
             projectNote={createdQuote.projectNote}

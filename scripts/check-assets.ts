@@ -80,7 +80,7 @@ async function main() {
   // 1. Kategori
   const cats = await db.category.findMany({ select: { name: true, image: true } });
   console.log(`\n📂 KATEGORI (${cats.length}) — gambar wajib ada semua`);
-  for (const c of cats) checkPath(c.image, `Kategori "${c.name}"`);
+  for (const c of cats) checkPath(c.image ?? '(null)', `Kategori "${c.name}"`);
 
   // 2. Produk
   const prods = await db.product.findMany({ select: { name: true, images: true } });

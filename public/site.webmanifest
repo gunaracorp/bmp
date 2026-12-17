@@ -1,0 +1,21 @@
+{
+  "name": "Berkat Mandiri Pendingin — Distributor HVAC Indonesia",
+  "short_name": "Berkat Pendingin",
+  "description": "Distributor HVAC resmi sejak 2010 — pusat AC, kompresor, refrigerant, spare part, dan sistem pendingin terlengkap di Indonesia.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "categories": ["business", "shopping"],
+  "icons": [
+    {
+      "src": "/images/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,33 +11,15 @@ import { useCartStore } from '@/stores/cart-store';
 import { toast } from 'sonner';
 
 import { useT, type DictKey } from '@/lib/i18n';
+import type { Product } from './types';
 
-type Product = {
-  id: string;
-  name: string;
-  slug?: string;
-  price: number;
-  originalPrice?: number | null;
-  shortDesc?: string | null;
-  description?: string | null;
-  brand?: string | null;
-  model?: string | null;
-  specifications?: string | null;
-  isNew: boolean;
-  isFeatured: boolean;
-  inStock: boolean;
-  minOrder: number;
-  unit: string;
-  images?: string | null;
-  category?: { id?: string; name: string; slug?: string } | null;
-};
 
 interface Props {
   products: Product[];
   onProductClick: (product: Product) => void;
 }
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -44,7 +27,7 @@ const containerVariants = {
   },
 };
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,

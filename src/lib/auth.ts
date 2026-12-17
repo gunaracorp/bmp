@@ -156,36 +156,51 @@ export function authConfigured() {
 
 export const ADMIN_LOGIN_PATH = '/admin/login';
 
-/** Handler rute /api/auth — memakai Neon Auth saat terkonfigurasi, selain itu 404 JSON. */
-async function neonHandler(request: Request) {
+/** Handler rute /api/auth — memakai Neon Auth saat terkonfigurasi, selain itu 404 JSON.
+ *
+ * CATATAN PERBAIKAN BUG: `auth.handler()` pada @neondatabase/auth mengembalikan
+ * OBJEK route handler { GET, POST, PUT, DELETE, PATCH } (bukan fungsi tunggal).
+ * Kode lama `const handler = auth.handler(); return handler(request);` melempar
+ * TypeError "handler is not a function" saat Neon Auth aktif — crash semua
+ * permintaan /api/auth/*. Sekarang handler dipilih sesuai method HTTP dan
+ * menerima context `{ params }` seperti kontrak route handler Next.js.
+ */
+type AuthRouteContext = { params: Promise<{ path: string[] }> };
+
+async function neonHandler(request: Request, routeContext: AuthRouteContext) {
   const { createNeonAuth } = await import('@neondatabase/auth/next/server');
   const auth = createNeonAuth({
     baseUrl: baseUrl!,
     cookies: { secret: cookieSecret!, sessionDataTtl: 300 },
   });
-  const handler = auth.handler();
-  return handler(request);
+  const routeHandlers = auth.handler();
+  const method = request.method.toUpperCase() as 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+  const routeHandler = routeHandlers[method];
+  if (typeof routeHandler !== 'function') {
+    return Response.json({ error: 'method_not_allowed' }, { status: 405 });
+  }
+  return routeHandler(request, routeContext);
 }
 
-export async function GET(request: Request) {
+export async function GET(request: Request, routeContext: AuthRouteContext) {
   if (!neonConfigured) return Response.json({ error: 'auth_not_configured' }, { status: 404 });
-  return neonHandler(request);
+  return neonHandler(request, routeContext);
 }
-export async function POST(request: Request) {
+export async function POST(request: Request, routeContext: AuthRouteContext) {
   if (!neonConfigured) return Response.json({ error: 'auth_not_configured' }, { status: 404 });
-  return neonHandler(request);
+  return neonHandler(request, routeContext);
 }
-export async function PUT(request: Request) {
+export async function PUT(request: Request, routeContext: AuthRouteContext) {
   if (!neonConfigured) return Response.json({ error: 'auth_not_configured' }, { status: 404 });
-  return neonHandler(request);
+  return neonHandler(request, routeContext);
 }
-export async function DELETE(request: Request) {
+export async function DELETE(request: Request, routeContext: AuthRouteContext) {
   if (!neonConfigured) return Response.json({ error: 'auth_not_configured' }, { status: 404 });
-  return neonHandler(request);
+  return neonHandler(request, routeContext);
 }
-export async function PATCH(request: Request) {
+export async function PATCH(request: Request, routeContext: AuthRouteContext) {
   if (!neonConfigured) return Response.json({ error: 'auth_not_configured' }, { status: 404 });
-  return neonHandler(request);
+  return neonHandler(request, routeContext);
 }
 
 export const runtime = 'nodejs';
