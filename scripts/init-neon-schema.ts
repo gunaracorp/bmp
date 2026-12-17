@@ -117,6 +117,19 @@ const DDL = `
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
 
+  CREATE TABLE IF NOT EXISTS cms_activity_log (
+    id TEXT PRIMARY KEY,
+    actor_email TEXT NOT NULL,
+    actor_name TEXT NOT NULL,
+    action TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT,
+    entity_label TEXT NOT NULL,
+    detail TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS cms_activity_log_created_idx ON cms_activity_log (created_at DESC);
+
   CREATE TABLE IF NOT EXISTS product_image_assets (
     id TEXT PRIMARY KEY,
     owner_user_id TEXT NOT NULL,

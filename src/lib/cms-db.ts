@@ -107,6 +107,19 @@ export const testimonials = pgTable('testimonials', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
 });
 
+/** Jurnal aktivitas admin (audit trail) — dibuat lazily via ensureCmsExtraSchema(). */
+export const cmsActivityLog = pgTable('cms_activity_log', {
+  id: text('id').primaryKey(),
+  actorEmail: text('actor_email').notNull(),
+  actorName: text('actor_name').notNull(),
+  action: text('action').notNull(),
+  entityType: text('entity_type').notNull(),
+  entityId: text('entity_id'),
+  entityLabel: text('entity_label').notNull(),
+  detail: text('detail'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+});
+
 const globalForCms = globalThis as typeof globalThis & {
   __bmpCmsDrizzle?: ReturnType<typeof createCmsDrizzle>;
 };
@@ -880,4 +893,218 @@ export async function getHomepageCatalogPreview() {
     .where((await import('drizzle-orm')).eq(products.inStock, true))
     .orderBy((await import('drizzle-orm')).desc(products.createdAt), products.name)
     .limit(48);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   BERKATCMS v2 — Skema tambahan, audit log, statistik, dan helper CRUD.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const globalForCmsEnsure = globalThis as typeof globalThis & {
+  __bmpCmsExtraSchema?: Promise<boolean>;
+};
+
+/**
+ * Skema tambahan dibuat secara lazily sehingga aman untuk database Neon yang
+ * sudah berjalan maupun PGlite lokal yang baru dibuat:
+ * - tabel cms_activity_log (audit trail)
+ * - unique index products_slug_unique (dicoba; dilewati bila ada data duplikat
+ *   lama sehingga tidak pernah menggagalkan aplikasi)
+ */
+export function ensureCmsExtraSchema(): Promise<boolean> {
+  if (!globalForCmsEnsure.__bmpCmsExtraSchema) {
+    globalForCmsEnsure.__bmpCmsExtraSchema = (async () => {
+      let ok = true;
+      try {
+        await rawCmsClient.query(`
+          CREATE TABLE IF NOT EXISTS cms_activity_log (
+            id text PRIMARY KEY,
+            actor_email text NOT NULL,
+            actor_name text NOT NULL,
+            action text NOT NULL,
+            entity_type text NOT NULL,
+            entity_id text,
+            entity_label text NOT NULL,
+            detail text,
+            created_at timestamptz NOT NULL DEFAULT now()
+          );
+        `);
+        await rawCmsClient.query(
+          'CREATE INDEX IF NOT EXISTS cms_activity_log_created_idx ON cms_activity_log (created_at DESC)',
+        ).catch(() => undefined);
+      } catch (error) {
+        console.error('[v0] ensureCmsExtraSchema activity log failed', error);
+        ok = false;
+      }
+      try {
+        await rawCmsClient.query(
+          'CREATE UNIQUE INDEX IF NOT EXISTS products_slug_unique ON products (slug)',
+        );
+      } catch {
+        // Ada slug duplikat pada data lama — validasi tingkat aplikasi tetap aktif.
+      }
+      return ok;
+    })();
+  }
+  return globalForCmsEnsure.__bmpCmsExtraSchema;
+}
+
+export async function recordActivity(entry: {
+  actorEmail: string;
+  actorName: string;
+  action: 'create' | 'update' | 'delete' | 'duplicate' | 'import' | 'setting';
+  entityType: 'product' | 'category' | 'article' | 'setting' | 'csv';
+  entityId?: string | null;
+  entityLabel: string;
+  detail?: string | null;
+}) {
+  try {
+    await ensureCmsExtraSchema();
+    await cmsDb.insert(cmsActivityLog).values({
+      id: randomId(),
+      actorEmail: entry.actorEmail.slice(0, 180),
+      actorName: entry.actorName.slice(0, 120) || 'Admin',
+      action: entry.action,
+      entityType: entry.entityType,
+      entityId: entry.entityId ?? null,
+      entityLabel: entry.entityLabel.slice(0, 240),
+      detail: entry.detail ? entry.detail.slice(0, 2000) : null,
+      createdAt: new Date(),
+    });
+  } catch (error) {
+    // Audit log tidak boleh menggagalkan operasi utama.
+    console.error('[v0] recordActivity failed', error);
+  }
+}
+
+export async function getActivityFeed(limit = 10) {
+  const { desc } = await import('drizzle-orm');
+  await ensureCmsExtraSchema();
+  return cmsDb.select().from(cmsActivityLog)
+    .orderBy(desc(cmsActivityLog.createdAt))
+    .limit(Math.min(Math.max(limit, 1), 50));
+}
+
+function randomId() {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export async function productSlugExists(slug: string, excludingId?: string) {
+  const { eq, ne } = await import('drizzle-orm');
+  const [row] = await cmsDb.select({ id: products.id }).from(products).where(eq(products.slug, slug)).limit(1);
+  return Boolean(row && row.id !== excludingId);
+}
+
+export async function insertProductRow(values: typeof products.$inferInsert) {
+  await ensureCmsExtraSchema();
+  await cmsDb.insert(products).values(values);
+  return await getAdminProduct(values.id);
+}
+
+export async function updateProductById(id: string, values: Partial<typeof products.$inferInsert>) {
+  await cmsDb.update(products).set({ ...values, updatedAt: new Date() }).where((await import('drizzle-orm')).eq(products.id, id));
+  return await getAdminProduct(id);
+}
+
+export async function deleteProductById(id: string) {
+  await cmsDb.delete(products).where((await import('drizzle-orm')).eq(products.id, id));
+}
+
+export async function getTopViewedProducts(limit = 5) {
+  const { desc, eq } = await import('drizzle-orm');
+  return cmsDb.select({ product: products, categoryName: categories.name })
+    .from(products)
+    .leftJoin(categories, (await import('drizzle-orm')).eq(products.categoryId, categories.id))
+    .where(eq(products.inStock, true))
+    .orderBy(desc(products.viewCount), desc(products.updatedAt))
+    .limit(Math.min(Math.max(limit, 1), 10));
+}
+
+export async function insertCategoryRow(values: typeof categories.$inferInsert) {
+  const [row] = await cmsDb.insert(categories).values(values).returning();
+  return row;
+}
+
+export async function updateCategoryById(id: string, values: Partial<typeof categories.$inferInsert>) {
+  await cmsDb.update(categories).set({ ...values, updatedAt: new Date() }).where((await import('drizzle-orm')).eq(categories.id, id));
+  return await getAdminCategory(id);
+}
+
+export async function deleteCategoryById(id: string) {
+  await cmsDb.delete(categories).where((await import('drizzle-orm')).eq(categories.id, id));
+}
+
+export async function categorySlugExists(slug: string, excludingId?: string) {
+  const { eq } = await import('drizzle-orm');
+  const [row] = await cmsDb.select({ id: categories.id }).from(categories).where(eq(categories.slug, slug)).limit(1);
+  return Boolean(row && row.id !== excludingId);
+}
+
+export async function getAdminStats() {
+  const { count, eq, sum } = await import('drizzle-orm');
+  const [
+    [{ productCount }],
+    [{ publishedProductCount }],
+    [{ categoryCount }],
+    [{ articleCount }],
+    [{ publishedArticleCount }],
+    [{ totalViews }],
+  ] = await Promise.all([
+    cmsDb.select({ productCount: count() }).from(products),
+    cmsDb.select({ publishedProductCount: count() }).from(products).where(eq(products.inStock, true)),
+    cmsDb.select({ categoryCount: count() }).from(categories),
+    cmsDb.select({ articleCount: count() }).from(cmsArticles),
+    cmsDb.select({ publishedArticleCount: count() }).from(cmsArticles).where(eq(cmsArticles.status, 'published')),
+    cmsDb.select({ totalViews: sum(products.viewCount) }).from(products),
+  ]);
+
+  let leadCount = 0;
+  try {
+    const { leadRequests, getSalesDb } = await import('@/lib/sales-db');
+    const [{ leadTotal }] = await getSalesDb().select({ leadTotal: count() }).from(leadRequests);
+    leadCount = Number(leadTotal);
+  } catch {
+    leadCount = 0;
+  }
+
+  return {
+    productCount: Number(productCount),
+    publishedProductCount: Number(publishedProductCount),
+    categoryCount: Number(categoryCount),
+    articleCount: Number(articleCount),
+    publishedArticleCount: Number(publishedArticleCount),
+    totalViews: Number(totalViews ?? 0),
+    leadCount,
+  };
+}
+
+/** Seluruh produk untuk ekspor CSV (kolom kategori disertakan). */
+export async function getAllProductsForExport() {
+  const { eq } = await import('drizzle-orm');
+  return cmsDb.select({
+    id: products.id,
+    name: products.name,
+    slug: products.slug,
+    shortDesc: products.shortDesc,
+    description: products.description,
+    price: products.price,
+    originalPrice: products.originalPrice,
+    brand: products.brand,
+    model: products.model,
+    specifications: products.specifications,
+    images: products.images,
+    inStock: products.inStock,
+    isFeatured: products.isFeatured,
+    isNew: products.isNew,
+    minOrder: products.minOrder,
+    unit: products.unit,
+    viewCount: products.viewCount,
+    categoryId: products.categoryId,
+    categorySlug: categories.slug,
+    categoryName: categories.name,
+    createdAt: products.createdAt,
+    updatedAt: products.updatedAt,
+  })
+    .from(products)
+    .leftJoin(categories, eq(products.categoryId, categories.id))
+    .orderBy(products.name);
 }

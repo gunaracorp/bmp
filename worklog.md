@@ -999,3 +999,32 @@ Stage Summary:
 - Situs siap direkomendasikan AI: crawler AI dibuka + llms.txt + JSON-LD entitas lengkap (AI bisa menjawab "distributor kompresor di Bekasi?" dengan BMP)
 - 7 bug nyata diperbaiki (auth crash, matcher undefined, sessionId, QuoteSummary null, dialog galeri, narrowing i18n, domain salah) + 30 error tipe dibersihkan
 - Perubahan tak menyentuh data: skema, snapshot PGlite, dan kebijakan harga WhatsApp tetap utuh
+
+---
+
+Task ID: 15 (BERKATCMS v2 — CMS katalog lengkap: tambah/hapus/duplikat produk, upload foto, kategori, bulk CSV, audit trail)
+Agent: Z.ai (GLM) — Main Orchestrator
+Task: Bangun CMS "100x lebih canggih dari WordPress" agar owner cukup login ke /admin lalu mengunggah produk sendiri — tanpa sentuh kode.
+
+Work Log:
+- BUG FATAL HARGA: src/app/admin/actions.ts memvalidasi harga dengan regex /^\\d{1,13}$/ (backslash ter-escape ganda di literal) — regex mencocokkan teks "\d", BUKAN digit → SEMUA tombol "Simpan perubahan" editor produk lama selalu gagal ke error=validation; diperbaiki menjadi /^\d{1,13}$/ dan diverifikasi via browser (save sukses)
+- FITUR BARU TAMBAH PRODUK: halaman /admin/products/new + ProductForm (client component src/components/admin/product-form.tsx) — nama, slug otomatis dari nama (bisa manual), kategori, brand, model, deskripsi ringkas/lengkap, harga + harga sebelum diskon (badge hemat), satuan, pesanan minimum, visibilitas (tayang/draft), unggulan, lencana baru, editor spesifikasi baris-dinamis, SEO meta title/description dengan pratinjau hasil Google langsung
+- UPLOAD FOTO LANGSUNG: API POST /api/admin/uploads — hanya admin (401 tanpa sesi), validasi raster 6 format + maks 20 MB, sharp auto-rotate EXIF → resize 1600 px → WebP q86 → watermark "BERKAT MANDIRI PENDINGIN", deduplikasi sha256 (nama file deterministik), penyimpanan Vercel Blob (produksi, BLOB_READ_WRITE_TOKEN) atau public/uploads/products (lokal/dev); UI drag & drop + pilih file, maks 12 foto, urutan foto (foto #1 = utama katalog)
+- EDITOR PRODUK v2: /admin/products/[id] ditulis ulang memakai ProductForm — semua field kini bisa diedit (brand/model/kategori/spesifikasi/galeri/SEO override) dengan jaminan kunci sumber (_source*) tidak tertimpa; zona aksi cepat: Duplikat produk & Hapus permanen
+- SERVER ACTIONS BARU (src/app/admin/product-actions.ts): createProductAction, updateProductFullAction, deleteProductAction, duplicateProductAction (slug -copy anti-tabrakan), createCategoryAction, updateCategoryAction, deleteCategoryAction (blokir bila dipakai produk), importProductsCsvAction (parser CSV tanda-kutip benar, maks 500 baris, laporan gagal per baris, upsert by slug); SEMUA action wajib sesi admin, menulis audit trail, dan revalidate halaman publik + sitemap
+- VALIDASI GAMBAR FLEKSIBEL: URL foto menerima HTTPS dan path upload relatif (/uploads/…) — sebelumnya error "Semua URL foto harus HTTPS" menggagalkan foto hasil upload lokal; JSON-LD Product.image & OG/Twitter image kini selalu absolut (SITE_URL + path) sehingga share WhatsApp/social & crawler AI dapat membaca foto
+- REACT 19 RESET: server action yang gagal me-reset field uncontrolled — seluruh field formulir dikontrol React sehingga data owner TIDAK hilang saat validasi gagal
+- KATEGORI: /admin/categories — daftar dengan jumlah produk + URL publik, buat/edit/hapus (hapus diblokir bila masih dipakai), deskripsi untuk meta kategori, urutan tampil
+- BULK CSV: /admin/tools — unduh template resmi (kolom + 2 contoh), ekspor seluruh katalog (GET /api/admin/products/export, CSV BOM UTF-8 siap Excel/Sheets — round-trip ekspor→edit→impor), impor massal dengan laporan "N dibuat · N diperbarui · daftar baris gagal"
+- AUDIT TRAIL: tabel cms_activity_log dibuat lazily via ensureCmsExtraSchema() (CREATE TABLE IF NOT EXISTS — aman utk Neon berjalan maupun PGlite baru) + usaha CREATE UNIQUE INDEX products_slug_unique (diam bila data lama duplikat); recordActivity pada create/update/delete/duplicate/import/setting produk, kategori, artikel, pengaturan; jurnal tampil di dashboard
+- DASHBOARD v2: statistik lengkap (produk, kategori, total views, leads, artikel), aksi cepat Tambah Produk/Impor-Ekspor/Tulis Artikel, Produk terpopuler (viewCount), Jurnal aktivitas, artikel terbaru; navigasi admin bertambah Kategori + Impor & Ekspor, brand "Berkat CMS v2"
+- GALERI PUBLIK: halaman /produk/[slug] merender strip galeri foto tambahan (_gallery) di bawah foto utama
+- SKEMA: cms_activity_log ditambahkan ke scripts/init-pglite-schema.ts dan init-neon-schema.ts utk instalasi baru
+- VERIFIKASI (browser E2E agent-browser + curl): login OK → dashboard v2 OK → buat kategori OK → buat produk + upload PNG→WebP watermark OK → redirect ?saved=created OK → halaman publik 200 + JSON-LD Product/Breadcrumb/FAQ + image absolut OK → sitemap memuat slug baru OK → edit harga & simpan OK (bug regex mati) → duplikat OK → ekspor CSV 718 KB (616 baris) OK → impor CSV 2 baris "2 dibuat · 0 gagal" OK → hapus produk OK → visibility hidden → halaman publik 404 OK → guard upload/export 401 tanpa sesi OK → tsc --noEmit 0 error · eslint 0 error
+
+Stage Summary:
+- Owner kini punya CMS benar-benar mandiri: login /admin → Tambah produk → unggah foto → langsung tayang di katalog + sitemap + JSON-LD, tanpa developer
+- Semua mutasi katalog tercatat di jurnal aktivitas (siapa, kapan, apa) — dasar keamanan & kolaborasi
+- Pipeline foto otomatis (rotate, resize, WebP, watermark, dedupe) menjaga kecepatan situs dan hak cipta katalog
+- Bulk CSV menutup kebutuhan migrasi data & koreksi harga massal yang selama ini butuh skrip khusus
+- Bug fatal editor lama (regex harga) tuntas — sebelumnya owner tidak bisa menyimpan perubahan produk sama sekali

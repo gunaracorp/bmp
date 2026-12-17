@@ -70,8 +70,12 @@ function productMeta(product: NonNullable<Awaited<ReturnType<typeof getProductDe
   const typeLabel = specs.kompresor_type || specs.compressor_type || 'Kompresor AC';
   const refrigerant = specs.refrigerant || '';
   const horsepower = specs.horsepower || '';
-  const title = `Jual ${identity || product.name}${refrigerant ? ` ${refrigerant}` : ''} — ${typeLabel} Original`.replace(/\s+/g, ' ').trim();
-  const description = [
+  // Override admin (BerkatCMS v2) — diisi dari editor produk, kolom "SEO hasil pencarian".
+  const overriddenTitle = specs._seoTitle?.trim();
+  const overriddenDescription = specs._seoDescription?.trim();
+  const title = overriddenTitle
+    || `Jual ${identity || product.name}${refrigerant ? ` ${refrigerant}` : ''} — ${typeLabel} Original`.replace(/\s+/g, ' ').trim();
+  const description = overriddenDescription || [
     `${identity || product.name} ${typeLabel.toLowerCase()} original${refrigerant ? ` untuk refrigerant ${refrigerant}` : ''}${horsepower ? ` kapasitas ${horsepower} HP` : ''}, ready stock gudang MM2100 Bekasi.`,
     product.shortDesc ? `${product.shortDesc.slice(0, 140)}` : `Unit ${categoryLabel.toLowerCase()} dari distributor resmi.`,
     'Harga distributor via WhatsApp, garansi resmi, kirim ke 34 provinsi Indonesia.',
@@ -97,6 +101,9 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
 
   const { title, description, keywords } = productMeta(result.product, result.category.name);
   const url = `${SITE_URL}/produk/${result.product.slug}`;
+  const ogImageUrl = result.product.images
+    ? (result.product.images.startsWith('/') ? `${SITE_URL}${result.product.images}` : result.product.images)
+    : undefined;
   return {
     title,
     description,
@@ -107,13 +114,13 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
       url,
       title,
       description,
-      images: result.product.images ? [{ url: result.product.images, alt: result.product.name }] : undefined,
+      images: ogImageUrl ? [{ url: ogImageUrl, alt: result.product.name }] : undefined,
     },
     twitter: {
-      card: result.product.images ? 'summary_large_image' : 'summary',
+      card: ogImageUrl ? 'summary_large_image' : 'summary',
       title,
       description,
-      images: result.product.images ? [result.product.images] : undefined,
+      images: ogImageUrl ? [ogImageUrl] : undefined,
     },
   };
 }
@@ -130,6 +137,14 @@ export default async function ProductDetailPage({ params }: RouteProps) {
     .slice(0, 6);
 
   const specs = readSpecs(product.specifications);
+  const gallery = (() => {
+    try {
+      const parsed: unknown = JSON.parse(specs._gallery || '[]');
+      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+    } catch {
+      return [];
+    }
+  })();
   const sourceUrl = specs._sourceUrl;
   const sourceName = specs._sourceName || 'Katalog resmi produsen';
   const displaySpecs = Object.entries(specs).filter(([key, value]) => !key.startsWith('_') && typeof value === 'string');
@@ -150,6 +165,9 @@ export default async function ProductDetailPage({ params }: RouteProps) {
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
 
+  const galleryUrls = [product.images, ...gallery].filter((url): url is string => Boolean(url))
+    .map((url) => (url.startsWith('/') ? `${SITE_URL}${url}` : url));
+
   const productStructuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -162,7 +180,7 @@ export default async function ProductDetailPage({ params }: RouteProps) {
         brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
         category: `${category.name} > ${typeLabel}`,
         description: (product.description || product.shortDesc || product.name).slice(0, 900),
-        image: product.images ? [`${SITE_URL}${product.images}`] : undefined,
+        image: galleryUrls.length ? galleryUrls : undefined,
         url: canonicalUrl,
         additionalProperty: displaySpecs.map(([name, value]) => ({
           '@type': 'PropertyValue',
@@ -241,12 +259,22 @@ export default async function ProductDetailPage({ params }: RouteProps) {
         </nav>
 
         <section className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-          <div className="flex min-h-72 items-center justify-center bg-white p-6 sm:min-h-[32rem] sm:p-10">
-            {product.images ? (
-              <Image src={product.images} alt={`${product.name} — ${typeLabel} original ready stock`} width={900} height={900} priority sizes="(min-width: 1024px) 45vw, 100vw" className="h-auto max-h-[28rem] w-auto max-w-full object-contain" />
-            ) : (
-              <div className="flex aspect-square w-full items-center justify-center rounded-2xl bg-slate-100 text-slate-500">Foto model belum tersedia</div>
-            )}
+          <div className="flex flex-col gap-4 bg-white p-6 sm:p-10">
+            <div className="flex min-h-72 items-center justify-center sm:min-h-[28rem]">
+              {product.images ? (
+                <Image src={product.images} alt={`${product.name} — ${typeLabel} original ready stock`} width={900} height={900} priority sizes="(min-width: 1024px) 45vw, 100vw" className="h-auto max-h-[28rem] w-auto max-w-full object-contain" />
+              ) : (
+                <div className="flex aspect-square w-full items-center justify-center rounded-2xl bg-slate-100 text-slate-500">Foto model belum tersedia</div>
+              )}
+            </div>
+            {gallery.length ? (
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                {gallery.map((url, index) => (
+                   
+                  <img key={`${url}-${index}`} src={url} alt={`${product.name} — foto galeri ${index + 1}`} loading="lazy" className="aspect-square w-full rounded-lg border border-slate-200 object-contain" />
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <div className="flex flex-col gap-6 border-t border-slate-200 p-6 sm:p-9 lg:border-l lg:border-t-0">

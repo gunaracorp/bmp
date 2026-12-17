@@ -12,6 +12,7 @@ import {
   getAdminArticle,
   getAdminProduct,
   products,
+  recordActivity,
   saveCmsArticle,
 } from '@/lib/cms-db';
 
@@ -97,6 +98,15 @@ export async function saveArticleAction(
   revalidatePath(`/insights/${slug}`);
   revalidatePath('/sitemap.xml');
   if (previous && previous.slug !== slug) revalidatePath(`/insights/${previous.slug}`);
+  await recordActivity({
+    actorEmail: user.email,
+    actorName: user.name,
+    action: previous ? 'update' : 'create',
+    entityType: 'article',
+    entityId: id,
+    entityLabel: title,
+    detail: `Status ${status}`,
+  });
   redirect('/admin/articles');
 }
 
@@ -108,6 +118,14 @@ export async function deleteArticleAction(formData: FormData) {
   const article = await getAdminArticle(id);
   if (article) {
     await deleteCmsArticle(id);
+    await recordActivity({
+      actorEmail: user.email,
+      actorName: user.name,
+      action: 'delete',
+      entityType: 'article',
+      entityId: id,
+      entityLabel: article.title,
+    });
     revalidatePath('/insights');
     revalidatePath(`/insights/${article.slug}`);
     revalidatePath('/sitemap.xml');
@@ -134,6 +152,14 @@ export async function saveSiteSettingsAction(formData: FormData) {
     }),
   ]);
   revalidatePath('/');
+  await recordActivity({
+    actorEmail: user.email,
+    actorName: user.name,
+    action: 'setting',
+    entityType: 'setting',
+    entityLabel: 'SEO website',
+    detail: `Judul: ${siteTitle}`,
+  });
   redirect('/admin/settings?saved=1');
 }
 
@@ -158,7 +184,7 @@ export async function updateCatalogProductAction(formData: FormData) {
   if (
     name.length < 5 ||
     description.length < 20 ||
-    !/^\\d{1,13}$/.test(rawPrice) ||
+    !/^\d{1,13}$/.test(rawPrice) ||
     !Number.isSafeInteger(price) ||
     price < 0 ||
     price > 1_000_000_000_000 ||

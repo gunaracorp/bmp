@@ -1,16 +1,18 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { BookOpenText, DatabaseBackup, FileText, Globe2, Images, LayoutDashboard, LogOut, PackageSearch, Settings2, Snowflake, Users } from 'lucide-react';
+import { BookOpenText, DatabaseBackup, FileSpreadsheet, FileText, FolderTree, Globe2, Images, LayoutDashboard, LogOut, PackageSearch, Settings2, Snowflake, Users } from 'lucide-react';
 import { getAdminUser, signOutAction } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 const navigation = [
   { href: '/admin', label: 'Ringkasan', icon: LayoutDashboard },
-  { href: '/admin/leads', label: 'Leads & Quote', icon: Users },
-  { href: '/admin/articles', label: 'Artikel', icon: FileText },
   { href: '/admin/products', label: 'Produk katalog', icon: PackageSearch },
+  { href: '/admin/categories', label: 'Kategori', icon: FolderTree },
+  { href: '/admin/articles', label: 'Artikel', icon: FileText },
+  { href: '/admin/leads', label: 'Leads & Quote', icon: Users },
+  { href: '/admin/tools', label: 'Impor & Ekspor', icon: FileSpreadsheet },
   { href: '/admin/image-intelligence', label: 'Aset & hak gambar', icon: Images },
   { href: '/admin/backups', label: 'Cadangan CMS', icon: DatabaseBackup },
   { href: '/admin/settings', label: 'SEO website', icon: Settings2 },
@@ -26,7 +28,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
       <aside className="border-b border-border bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex items-center gap-3 border-b border-border px-5 py-5">
           <span className="flex size-10 items-center justify-center rounded-xl bg-teal-900 text-white"><Snowflake aria-hidden="true" className="size-5" /></span>
-          <span className="min-w-0"><span className="block text-sm font-semibold">Berkat CMS</span><span className="block text-xs text-muted-foreground">Editorial workspace</span></span>
+          <span className="min-w-0"><span className="block text-sm font-semibold">Berkat CMS v2</span><span className="block text-xs text-muted-foreground">Workspace katalog</span></span>
         </div>
         <nav aria-label="Navigasi admin" className="flex gap-2 overflow-x-auto p-3 lg:flex-col lg:overflow-visible">
           {navigation.map(({ href, label, icon: Icon }) => (
