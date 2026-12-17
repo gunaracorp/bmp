@@ -785,6 +785,36 @@ export async function getAdminSettings() {
   return { siteTitle: siteTitle ?? 'Berkat Mandiri Pendingin', siteDescription: siteDescription ?? 'Distributor HVAC resmi sejak 2010 di Kawasan MM2100 Bekasi.' };
 }
 
+/* ───────────────── keamanan akun admin (Task 16) ───────────────── */
+
+async function upsertCmsSetting(key: string, value: string) {
+  const updatedAt = new Date();
+  await cmsDb.insert(cmsSettings).values({ key, value, updatedAt }).onConflictDoUpdate({
+    target: cmsSettings.key,
+    set: { value, updatedAt },
+  });
+}
+
+/** Hash scrypt kata sandi admin (null bila belum pernah diganti dari CMS). */
+export async function getAdminPasswordHash() {
+  return getCmsSetting('admin_password_hash');
+}
+
+/** Versi kata sandi aktif — naik setiap pergantian; sesi lama otomatis mati. */
+export async function getAdminPasswordVersion(): Promise<number> {
+  const raw = await getCmsSetting('admin_password_version');
+  const parsed = Number.parseInt(raw ?? '0', 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+/** Simpan hash + naikkan versi (atomik pada level Promise.all — dua kunci terpisah). */
+export async function setAdminPassword(hash: string, version: number) {
+  await Promise.all([
+    upsertCmsSetting('admin_password_hash', hash),
+    upsertCmsSetting('admin_password_version', String(version)),
+  ]);
+}
+
 export async function getArticleTotalCount() {
   const [{ count }] = await cmsDb.select({ count: (await import('drizzle-orm')).count() }).from(cmsArticles);
   return count;
@@ -951,8 +981,8 @@ export function ensureCmsExtraSchema(): Promise<boolean> {
 export async function recordActivity(entry: {
   actorEmail: string;
   actorName: string;
-  action: 'create' | 'update' | 'delete' | 'duplicate' | 'import' | 'setting';
-  entityType: 'product' | 'category' | 'article' | 'setting' | 'csv';
+  action: 'create' | 'update' | 'delete' | 'duplicate' | 'import' | 'setting' | 'login';
+  entityType: 'product' | 'category' | 'article' | 'setting' | 'csv' | 'auth' | 'media';
   entityId?: string | null;
   entityLabel: string;
   detail?: string | null;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { BookOpenText, DatabaseBackup, FileSpreadsheet, FileText, FolderTree, Globe2, Images, LayoutDashboard, LogOut, PackageSearch, Settings2, Snowflake, Users } from 'lucide-react';
+import { BookOpenText, DatabaseBackup, FileSpreadsheet, FileText, FolderTree, Globe2, ImagePlus, Images, LayoutDashboard, LogOut, PackageSearch, Settings2, Snowflake, Users } from 'lucide-react';
 import { getAdminUser, signOutAction } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +12,7 @@ const navigation = [
   { href: '/admin/categories', label: 'Kategori', icon: FolderTree },
   { href: '/admin/articles', label: 'Artikel', icon: FileText },
   { href: '/admin/leads', label: 'Leads & Quote', icon: Users },
+  { href: '/admin/media', label: 'Pustaka media', icon: ImagePlus },
   { href: '/admin/tools', label: 'Impor & Ekspor', icon: FileSpreadsheet },
   { href: '/admin/image-intelligence', label: 'Aset & hak gambar', icon: Images },
   { href: '/admin/backups', label: 'Cadangan CMS', icon: DatabaseBackup },

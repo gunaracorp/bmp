@@ -32,6 +32,8 @@ type LocalSessionPayload = {
   email: string;
   name: string;
   exp: number;
+  /** Versi kata sandi saat sesi ditandatangani — sesi lama mati setelah ganti sandi (Task 16). */
+  pv?: number;
 };
 
 function sign(value: string) {
@@ -81,6 +83,16 @@ async function getLocalSessionUser(): Promise<SessionUser | null> {
   const store = await cookies();
   const payload = decodeLocalSession(store.get(LOCAL_SESSION_COOKIE)?.value);
   if (!payload) return null;
+  // Verifikasi versi kata sandi: setelah admin mengganti sandi (versi naik),
+  // seluruh sesi yang ditandatangani dengan versi lama langsung tidak sah.
+  try {
+    const { getAdminPasswordVersion } = await import('@/lib/cms-db');
+    const currentVersion = await getAdminPasswordVersion();
+    if ((payload.pv ?? 0) !== currentVersion) return null;
+  } catch {
+    // DB tidak terbaca (mis. failover) — jangan mengunci pemilik di luar situs;
+    // halaman admin tetap membutuhkan DB sehingga kegagalan query lain tetap terlihat.
+  }
   return { id: `local-${payload.email}`, email: payload.email, name: payload.name || 'Admin BMP' };
 }
 

@@ -12,9 +12,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminLoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function AdminLoginPage({ searchParams }: { searchParams: Promise<{ error?: string; changed?: string }> }) {
   const [user, params] = await Promise.all([getAdminUser(), searchParams]);
   if (user) redirect('/admin');
+  const passwordChanged = params.changed === '1';
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f5faf9] px-4 py-12">
@@ -31,6 +32,12 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Masuk ke CMS</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Kelola insight, artikel, dan metadata website melalui satu workspace.</p>
         <div className="mt-8">
+          {passwordChanged ? (
+            <p role="status" className="mb-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+              <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              Kata sandi baru berhasil disimpan. Semua sesi lama telah ditutup — silakan masuk dengan kata sandi Anda.
+            </p>
+          ) : null}
           <AdminLoginForm accessError={params.error === 'access'} localMode={!authConfigured()} />
         </div>
         <div className="mt-7 flex items-center gap-2 border-t border-border pt-5 text-xs text-muted-foreground">

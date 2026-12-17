@@ -667,3 +667,83 @@ export async function importProductsCsvAction(
   revalidatePath('/admin/products');
   return { created, updated, failedRows: failedRows.slice(0, 25), error: undefined };
 }
+
+/* ───────────────────────── aksi massal produk (Task 16) ───────────────────────── */
+
+export type BulkOperation = 'show' | 'hide' | 'feature' | 'unfeature' | 'delete';
+export type BulkOperationResult = { error?: string; notice?: string };
+
+const BULK_MAX = 100;
+const BULK_OPERATIONS: BulkOperation[] = ['show', 'hide', 'feature', 'unfeature', 'delete'];
+
+/**
+ * Aksi massal atas pilihan produk di daftar katalog:
+ * show → tayangkan, hide → sembunyikan, feature → unggulkan,
+ * unfeature → hapus tanda unggulan, delete → hapus permanen.
+ * Semua operasi wajib sesi admin, dibatasi 100 produk per operasi,
+ * tercatat di jurnal audit, dan me-revalidate seluruh halaman terdampak.
+ */
+export async function bulkUpdateProductsAction(
+  ids: string[],
+  operation: BulkOperation,
+): Promise<BulkOperationResult> {
+  const user = await getAdminUser();
+  if (!user) redirect('/admin/login');
+
+  const cleanIds = Array.isArray(ids)
+    ? [...new Set(ids.filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 80))].slice(0, BULK_MAX)
+    : [];
+  if (!cleanIds.length) return { error: 'Tidak ada produk yang dipilih.' };
+  if (!BULK_OPERATIONS.includes(operation)) return { error: 'Operasi tidak dikenal.' };
+
+  const { cmsDb, products } = await import('@/lib/cms-db');
+  const { inArray } = await import('drizzle-orm');
+  const rows = await cmsDb
+    .select({ id: products.id, name: products.name, slug: products.slug })
+    .from(products)
+    .where(inArray(products.id, cleanIds));
+  if (!rows.length) return { error: 'Produk tidak ditemukan — mungkin sudah dihapus.' };
+
+  const now = new Date();
+  const labelSummary = `${rows.map((row) => row.name).slice(0, 5).join(', ')}${rows.length > 5 ? ` +${rows.length - 5} lainnya` : ''}`;
+
+  if (operation === 'delete') {
+    for (const row of rows) {
+      await deleteProductById(row.id);
+    }
+    await recordActivity({
+      actorEmail: user.email, actorName: user.name,
+      action: 'delete', entityType: 'product', entityId: null,
+      entityLabel: `${rows.length} produk dihapus massal`, detail: labelSummary,
+    });
+    for (const row of rows) revalidateCatalogPublic(row.slug);
+    revalidatePath('/produk/kategori');
+    revalidatePath('/admin/products');
+    return { notice: `${rows.length} produk dihapus permanen.` };
+  }
+
+  const setValues =
+    operation === 'show' ? { inStock: true, updatedAt: now }
+    : operation === 'hide' ? { inStock: false, updatedAt: now }
+    : operation === 'feature' ? { isFeatured: true, updatedAt: now }
+    : { isFeatured: false, updatedAt: now };
+
+  await cmsDb.update(products).set(setValues).where(inArray(products.id, rows.map((row) => row.id)));
+
+  const operationLabel =
+    operation === 'show' ? 'ditayangkan'
+    : operation === 'hide' ? 'disembunyikan'
+    : operation === 'feature' ? 'ditandai unggulan'
+    : 'dihapus dari unggulan';
+
+  await recordActivity({
+    actorEmail: user.email, actorName: user.name,
+    action: 'update', entityType: 'product', entityId: null,
+    entityLabel: `${rows.length} produk ${operationLabel}`, detail: labelSummary,
+  });
+
+  for (const row of rows) revalidateCatalogPublic(row.slug);
+  revalidatePath('/produk/kategori');
+  revalidatePath('/admin/products');
+  return { notice: `${rows.length} produk berhasil ${operationLabel}.` };
+}

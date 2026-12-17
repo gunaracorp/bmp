@@ -12,10 +12,10 @@ const number = new Intl.NumberFormat('id-ID');
 const dateTime = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
 const actionLabels: Record<string, string> = {
-  create: 'Membuat', update: 'Memperbarui', delete: 'Menghapus', duplicate: 'Menduplikat', import: 'Mengimpor', setting: 'Mengatur',
+  create: 'Membuat', update: 'Memperbarui', delete: 'Menghapus', duplicate: 'Menduplikat', import: 'Mengimpor', setting: 'Mengatur', login: 'Login',
 };
 const entityLabels: Record<string, string> = {
-  product: 'produk', category: 'kategori', article: 'artikel', setting: 'pengaturan', csv: 'CSV',
+  product: 'produk', category: 'kategori', article: 'artikel', setting: 'pengaturan', csv: 'CSV', auth: 'keamanan', media: 'media',
 };
 
 export default async function AdminDashboardPage() {
